@@ -12,6 +12,7 @@ import type {
   SynthesisSource,
 } from "../src/lib/ai/types.ts";
 import { scoreSeoOpportunity } from "../src/lib/scoring/opportunity-engine.ts";
+import { isScoreSupported } from "../src/lib/scoring/score-support.ts";
 
 const source: SynthesisSource = {
   businessName: "Acme Search",
@@ -235,5 +236,68 @@ test("gives repeated deterministic website findings unique page-specific titles"
     report.recommendations.every((recommendation) =>
       recommendation.evidenceRefs.every((id) => validEvidenceIds.has(id)),
     ),
+  );
+});
+
+test("does not present a score when no search results were collected", () => {
+  const websiteOnlySource: SynthesisSource = {
+    ...source,
+    competitors: [],
+    keywords: [],
+  };
+  const websiteOnlyScoring = scoreSeoOpportunity({
+    competitors: [],
+    industry: source.industry,
+    keywords: [],
+    location: source.location,
+    pages: source.pages.map((page) => ({
+      h1: page.h1,
+      h2s: page.h2s,
+      mainText: "SEO opportunity analysis for product teams.",
+      metaDescription: "Analyze SEO opportunities.",
+      pageType: page.pageType,
+      structuredData: page.structuredData,
+      title: page.title,
+      wordCount: page.wordCount,
+    })),
+    primaryService: source.primaryService,
+  });
+  const report = buildDeterministicOpportunityReport({
+    packet: buildSynthesisEvidencePacket(websiteOnlySource, websiteOnlyScoring),
+    reason: "missing_key",
+    scoring: websiteOnlyScoring,
+    source: websiteOnlySource,
+  });
+
+  assert.equal(isScoreSupported(websiteOnlyScoring.coverage.serpQueriesAvailable), false);
+  assert.equal(report.dataAvailability.serp, false);
+  assert.match(
+    report.executiveSummary.overallAssessment,
+    /could not be given a reliable SEO Opportunity Score/,
+  );
+  assert.doesNotMatch(report.executiveSummary.overallAssessment, /\d+\/100/);
+  assert.ok(
+    report.dataAvailability.notes.some((note) =>
+      note.startsWith("Search volume, CPC, and paid competition were not available"),
+    ),
+  );
+  assert.equal(
+    report.dataAvailability.notes.some((note) => note.includes("connected provider")),
+    false,
+  );
+});
+
+test("states the score when search results support it", () => {
+  const report = buildDeterministicOpportunityReport({
+    packet,
+    reason: "missing_key",
+    scoring,
+    source,
+  });
+
+  assert.equal(isScoreSupported(scoring.coverage.serpQueriesAvailable), true);
+  assert.match(
+    report.executiveSummary.overallAssessment,
+    new RegExp(`SEO Opportunity Score of ${scoring.overallScore}/100`),
   );
 });

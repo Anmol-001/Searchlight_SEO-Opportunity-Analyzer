@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import type { OpportunityReport } from "@/lib/reports/types";
+import { UNSCORED_REASON } from "@/lib/scoring/score-support";
 
 const priorityStyles = {
   high: "bg-red-50 text-red-700 border-red-100",
@@ -52,6 +53,8 @@ export function ReportView({
   score: number;
   report: OpportunityReport;
 }) {
+  // dataAvailability.serp is true exactly when isScoreSupported() holds.
+  const scored = report.dataAvailability.serp;
   const availabilityItems = [
     ["Website research", report.dataAvailability.website],
     ["Search results", report.dataAvailability.serp],
@@ -95,12 +98,26 @@ export function ReportView({
           </div>
         </div>
         <div className="mt-8 flex items-center gap-4 lg:mt-0">
-          <div className="grid size-24 place-items-center rounded-full border-[8px] border-emerald-300/25 bg-white/5">
-            <span className="text-4xl font-bold tracking-tight">{score}</span>
-          </div>
-          <div className="max-w-32">
+          {scored ? (
+            <div className="grid size-24 place-items-center rounded-full border-[8px] border-emerald-300/25 bg-white/5">
+              <span className="text-4xl font-bold tracking-tight">{score}</span>
+            </div>
+          ) : (
+            <div
+              className="grid size-24 place-items-center rounded-full border-[8px] border-white/10 bg-white/5"
+              aria-label="Not scored"
+              role="img"
+            >
+              <span className="text-4xl font-bold tracking-tight text-slate-400" aria-hidden="true">
+                —
+              </span>
+            </div>
+          )}
+          <div className="max-w-40">
             <p className="text-sm font-semibold">SEO Opportunity Score</p>
-            <p className="mt-1 text-xs leading-5 text-slate-400">Deterministic, evidence-weighted</p>
+            <p className="mt-1 text-xs leading-5 text-slate-400">
+              {scored ? "Deterministic, evidence-weighted" : `Not scored. ${UNSCORED_REASON}`}
+            </p>
           </div>
         </div>
       </section>
@@ -300,61 +317,67 @@ export function ReportView({
           title="Keyword opportunities"
           description="Existing opportunities build on current visibility; potential opportunities fill a proven gap."
         />
-        <div className="mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-white">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[980px] text-left text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-[0.12em] text-slate-500">
-                <tr>
-                  <th className="px-5 py-4 font-bold">Keyword</th>
-                  <th className="px-5 py-4 font-bold">Volume</th>
-                  <th className="px-5 py-4 font-bold">Avg. CPC</th>
-                  <th className="px-5 py-4 font-bold">Paid competition</th>
-                  <th className="px-5 py-4 font-bold">Rank</th>
-                  <th className="px-5 py-4 font-bold">Type</th>
-                  <th className="px-5 py-4 font-bold">Priority</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {report.keywordOpportunities.map((keyword) => (
-                  <tr key={keyword.keyword} className="align-top">
-                    <td className="px-5 py-4">
-                      <p className="font-semibold text-ink">{keyword.keyword}</p>
-                      <p className="mt-1 max-w-md text-xs leading-5 text-slate-500">{keyword.rationale}</p>
-                    </td>
-                    <td className="px-5 py-4 font-mono text-slate-700">
-                      <p>{keyword.searchVolume?.toLocaleString("en-IN") ?? "Unavailable"}</p>
-                      {trendSummary(keyword.monthlyTrend) ? (
-                        <p className="mt-1 whitespace-nowrap text-[11px] text-slate-400">
-                          {trendSummary(keyword.monthlyTrend)}
-                        </p>
-                      ) : null}
-                    </td>
-                    <td className="px-5 py-4 font-mono text-slate-700">
-                      {keyword.cpc === null ? "Unavailable" : keyword.cpc.toFixed(2)}
-                    </td>
-                    <td className="px-5 py-4 font-mono text-slate-700">
-                      {keyword.paidCompetitionSignal === null
-                        ? "Unavailable"
-                        : `${Math.round(keyword.paidCompetitionSignal * 100)}/100`}
-                    </td>
-                    <td className="px-5 py-4 font-mono text-slate-700">
-                      {keyword.rankingPosition ? `#${keyword.rankingPosition}` : "Not found"}
-                    </td>
-                    <td className="px-5 py-4 capitalize text-slate-700">{keyword.opportunityType}</td>
-                    <td className="px-5 py-4">
-                      <span className={`rounded-full border px-2.5 py-1 text-xs font-bold capitalize ${priorityStyles[keyword.priority]}`}>
-                        {keyword.priority}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-        <p className="mt-3 text-xs text-slate-500">
-          Average CPC is shown in the connected Google Ads account currency. Paid competition is advertising data and is not presented as SEO difficulty.
-        </p>
+        {report.keywordOpportunities.length ? (
+          <>
+            <div className="mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[980px] text-left text-sm">
+                  <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-[0.12em] text-slate-500">
+                    <tr>
+                      <th className="px-5 py-4 font-bold">Keyword</th>
+                      <th className="px-5 py-4 font-bold">Volume</th>
+                      <th className="px-5 py-4 font-bold">Avg. CPC</th>
+                      <th className="px-5 py-4 font-bold">Paid competition</th>
+                      <th className="px-5 py-4 font-bold">Rank</th>
+                      <th className="px-5 py-4 font-bold">Type</th>
+                      <th className="px-5 py-4 font-bold">Priority</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {report.keywordOpportunities.map((keyword) => (
+                      <tr key={keyword.keyword} className="align-top">
+                        <td className="px-5 py-4">
+                          <p className="font-semibold text-ink">{keyword.keyword}</p>
+                          <p className="mt-1 max-w-md text-xs leading-5 text-slate-500">{keyword.rationale}</p>
+                        </td>
+                        <td className="px-5 py-4 font-mono text-slate-700">
+                          <p>{keyword.searchVolume?.toLocaleString("en-IN") ?? "Unavailable"}</p>
+                          {trendSummary(keyword.monthlyTrend) ? (
+                            <p className="mt-1 whitespace-nowrap text-[11px] text-slate-400">
+                              {trendSummary(keyword.monthlyTrend)}
+                            </p>
+                          ) : null}
+                        </td>
+                        <td className="px-5 py-4 font-mono text-slate-700">
+                          {keyword.cpc === null ? "Unavailable" : keyword.cpc.toFixed(2)}
+                        </td>
+                        <td className="px-5 py-4 font-mono text-slate-700">
+                          {keyword.paidCompetitionSignal === null
+                            ? "Unavailable"
+                            : `${Math.round(keyword.paidCompetitionSignal * 100)}/100`}
+                        </td>
+                        <td className="px-5 py-4 font-mono text-slate-700">
+                          {keyword.rankingPosition ? `#${keyword.rankingPosition}` : "Not found"}
+                        </td>
+                        <td className="px-5 py-4 capitalize text-slate-700">{keyword.opportunityType}</td>
+                        <td className="px-5 py-4">
+                          <span className={`rounded-full border px-2.5 py-1 text-xs font-bold capitalize ${priorityStyles[keyword.priority]}`}>
+                            {keyword.priority}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <p className="mt-3 text-xs text-slate-500">
+              Average CPC is shown in the connected Google Ads account currency. Paid competition is advertising data and is not presented as SEO difficulty.
+            </p>
+          </>
+        ) : (
+          <EmptyEvidence message="No keyword opportunities could be scored for this assessment." />
+        )}
       </section>
 
       <section id="recommendations" className="mt-12 scroll-mt-24">
@@ -364,43 +387,47 @@ export function ReportView({
           title="Recommendations tied to evidence"
           description="Each action points back to the findings that justify it."
         />
-        <div className="mt-5 space-y-4">
-          {report.recommendations.map((recommendation, index) => (
-            <article key={recommendation.id} className="grid gap-5 rounded-2xl border border-slate-200 bg-white p-6 sm:grid-cols-[auto_1fr_auto] sm:items-start">
-              <span className="grid size-10 place-items-center rounded-xl bg-ink font-mono text-sm font-bold text-white">
-                {String(index + 1).padStart(2, "0")}
-              </span>
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-xs font-bold text-emerald-700">{recommendation.id}</span>
-                  <span className={`rounded-full border px-2.5 py-1 text-xs font-bold capitalize ${priorityStyles[recommendation.priority]}`}>
-                    {recommendation.priority}
-                  </span>
+        {report.recommendations.length ? (
+          <div className="mt-5 space-y-4">
+            {report.recommendations.map((recommendation, index) => (
+              <article key={recommendation.id} className="grid gap-5 rounded-2xl border border-slate-200 bg-white p-6 sm:grid-cols-[auto_1fr_auto] sm:items-start">
+                <span className="grid size-10 place-items-center rounded-xl bg-ink font-mono text-sm font-bold text-white">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono text-xs font-bold text-emerald-700">{recommendation.id}</span>
+                    <span className={`rounded-full border px-2.5 py-1 text-xs font-bold capitalize ${priorityStyles[recommendation.priority]}`}>
+                      {recommendation.priority}
+                    </span>
+                  </div>
+                  <h3 className="mt-3 font-semibold leading-6 text-ink">{recommendation.action}</h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-600">{recommendation.impact}</p>
+                  <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                    <span>Evidence:</span>
+                    {recommendation.evidenceRefs.map((evidenceId) => (
+                      <a
+                        key={evidenceId}
+                        href={`#${evidenceId}`}
+                        aria-label={`View evidence ${evidenceId}`}
+                        className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 font-mono font-bold text-emerald-800 transition hover:border-emerald-400 hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-offset-2"
+                      >
+                        {evidenceId}
+                        <Link2 className="size-3" aria-hidden="true" />
+                      </a>
+                    ))}
+                  </div>
                 </div>
-                <h3 className="mt-3 font-semibold leading-6 text-ink">{recommendation.action}</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-600">{recommendation.impact}</p>
-                <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                  <span>Evidence:</span>
-                  {recommendation.evidenceRefs.map((evidenceId) => (
-                    <a
-                      key={evidenceId}
-                      href={`#${evidenceId}`}
-                      aria-label={`View evidence ${evidenceId}`}
-                      className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 font-mono font-bold text-emerald-800 transition hover:border-emerald-400 hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-offset-2"
-                    >
-                      {evidenceId}
-                      <Link2 className="size-3" aria-hidden="true" />
-                    </a>
-                  ))}
+                <div className="rounded-xl bg-slate-50 px-3 py-2 text-center">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Effort</p>
+                  <p className="mt-0.5 text-sm font-semibold capitalize text-ink">{recommendation.effort}</p>
                 </div>
-              </div>
-              <div className="rounded-xl bg-slate-50 px-3 py-2 text-center">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Effort</p>
-                <p className="mt-0.5 text-sm font-semibold capitalize text-ink">{recommendation.effort}</p>
-              </div>
-            </article>
-          ))}
-        </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <EmptyEvidence message="No evidence-backed recommendations could be made from the collected data." />
+        )}
       </section>
 
       <section id="roadmap" className="mt-12 scroll-mt-24">

@@ -1,5 +1,6 @@
 import { opportunityReportSchema } from "../reports/schema.ts";
 import type { OpportunityReport, Severity } from "../reports/types.ts";
+import { isScoreSupported, UNSCORED_REASON } from "../scoring/score-support.ts";
 import type { OpportunityScoringResult } from "../scoring/types.ts";
 import { assertEvidencePolicy } from "./evidence-policy.ts";
 import type {
@@ -97,7 +98,7 @@ function dataAvailability(
       "Rankings, keyword classifications, opportunity score, and finding evidence are copied from persisted or deterministic sources.",
       metrics
         ? "Connected keyword metrics are reported as provider data; paid competition is not SEO difficulty."
-        : "Search volume, CPC, and paid competition are unavailable from the connected provider and remain unset.",
+        : "Search volume, CPC, and paid competition were not available for this assessment and remain unset.",
       synthesisNote,
     ],
   };
@@ -313,9 +314,14 @@ export function buildDeterministicOpportunityReport(input: {
       : input.reason === "provider_failure"
         ? "Gemini synthesis was unavailable or did not pass validation; a deterministic evidence-based fallback was used."
         : "There was not enough collected evidence for AI synthesis; a conservative deterministic fallback was used.";
+  const overallAssessment = isScoreSupported(
+    input.scoring.coverage.serpQueriesAvailable,
+  )
+    ? `${input.source.businessName} has an SEO Opportunity Score of ${input.scoring.overallScore}/100 based on ${evidenceSummary}.`
+    : `${input.source.businessName} could not be given a reliable SEO Opportunity Score. ${UNSCORED_REASON} This report covers ${evidenceSummary}.`;
   const report: SynthesizedOpportunityReport = {
     executiveSummary: {
-      overallAssessment: `${input.source.businessName} has an SEO Opportunity Score of ${input.scoring.overallScore}/100 based on ${evidenceSummary}.`,
+      overallAssessment,
       businessImplication:
         recommendations[0]?.impact ??
         "Evidence coverage is currently too limited for specific growth conclusions; improve data coverage before prioritizing expansion work.",
