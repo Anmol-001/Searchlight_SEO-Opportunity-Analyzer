@@ -26,8 +26,11 @@
   --font-mono: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
 }
 
-* {
-  border-color: var(--border);
+/* In the base layer so border-* colour utilities can override it. */
+@layer base {
+  * {
+    border-color: var(--border);
+  }
 }
 
 html {
