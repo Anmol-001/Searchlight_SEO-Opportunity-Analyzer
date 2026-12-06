@@ -7,6 +7,7 @@ import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { getDb } from "@/lib/db";
 import { demoAssessment } from "@/lib/reports/fixture";
+import { isScoreSupported } from "@/lib/scoring/score-support";
 import {
   ASSESSMENT_HISTORY_COOKIE,
   parseAssessmentHistory,
@@ -23,6 +24,7 @@ interface HistoryItem {
   websiteUrl: string;
   status: string;
   opportunityScore: number | null;
+  scored: boolean;
   createdAt: Date;
 }
 
@@ -30,7 +32,7 @@ async function getAssessments(ids: string[]): Promise<HistoryItem[]> {
   if (!process.env.DATABASE_URL || ids.length === 0) return [];
 
   try {
-    return await getDb().submission.findMany({
+    const rows = await getDb().submission.findMany({
       where: { id: { in: ids } },
       orderBy: { createdAt: "desc" },
       select: {
@@ -40,8 +42,13 @@ async function getAssessments(ids: string[]): Promise<HistoryItem[]> {
         status: true,
         opportunityScore: true,
         createdAt: true,
+        _count: { select: { serpResults: true } },
       },
     });
+    return rows.map(({ _count, ...row }) => ({
+      ...row,
+      scored: isScoreSupported(_count.serpResults),
+    }));
   } catch {
     return [];
   }
@@ -61,6 +68,7 @@ export default async function HistoryPage() {
       websiteUrl: demoAssessment.websiteUrl,
       status: demoAssessment.status,
       opportunityScore: demoAssessment.opportunityScore,
+      scored: true,
       createdAt: demoAssessment.createdAt,
     },
   ];
@@ -130,9 +138,13 @@ export default async function HistoryPage() {
                     })}
                   </p>
                   <div>
-                    {assessment.opportunityScore !== null ? (
+                    {assessment.opportunityScore !== null && assessment.scored ? (
                       <span className="inline-grid size-10 place-items-center rounded-full bg-ink font-mono text-sm font-bold text-white">
                         {assessment.opportunityScore}
+                      </span>
+                    ) : complete ? (
+                      <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600">
+                        Not scored
                       </span>
                     ) : (
                       <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold capitalize text-amber-700">
