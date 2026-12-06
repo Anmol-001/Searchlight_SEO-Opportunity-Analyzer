@@ -1,6 +1,11 @@
 @import "tailwindcss";
 
+/* Dark mode follows the data-theme attribute that the inline script in the
+   root layout sets from the saved choice or the device setting. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 :root {
+  color-scheme: light;
   --background: #f7f9f7;
   --foreground: #18201f;
   --ink: #10211f;
@@ -10,6 +15,16 @@
   --primary: #12664f;
   --primary-foreground: #ffffff;
   --ring: #168466;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #060c0b;
+  --foreground: #e3ebe8;
+  --muted: #101d1a;
+  --muted-foreground: #9fb0ab;
+  --border: #1f312c;
+  --ring: #34d399;
 }
 
 @theme inline {
@@ -22,6 +37,14 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-ring: var(--ring);
+  /* Green-tinted neutrals for dark-mode surfaces and borders. */
+  --color-night-500: #41574f;
+  --color-night-600: #2c423c;
+  --color-night-700: #1f312c;
+  --color-night-800: #152420;
+  --color-night-850: #101d1a;
+  --color-night-900: #0c1614;
+  --color-night-950: #060c0b;
   --font-sans: "Aptos", "Segoe UI Variable", "Segoe UI", sans-serif;
   --font-mono: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
 }
@@ -48,6 +71,14 @@ body {
   font-family: var(--font-sans);
 }
 
+[data-theme="dark"] body {
+  background:
+    linear-gradient(rgba(52, 211, 153, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(52, 211, 153, 0.035) 1px, transparent 1px),
+    var(--background);
+  background-size: 42px 42px;
+}
+
 button,
 a,
 input,
@@ -69,6 +100,10 @@ select {
   color: #64748b;
 }
 
+[data-theme="dark"] .eyebrow {
+  color: #94a3b8;
+}
+
 .report-preview::before {
   position: absolute;
   inset: 0.75rem;
@@ -77,4 +112,8 @@ select {
   background: #d7f3e7;
   content: "";
   transform: rotate(2.5deg) translate(0.75rem, 0.6rem);
+}
+
+[data-theme="dark"] .report-preview::before {
+  background: rgba(52, 211, 153, 0.1);
 }

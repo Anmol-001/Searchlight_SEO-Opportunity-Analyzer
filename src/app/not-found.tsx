@@ -7,8 +7,8 @@ export default function NotFound() {
   return (
     <AppShell>
       <div className="mx-auto flex min-h-[70vh] max-w-xl flex-col items-center justify-center px-5 text-center">
-        <p className="eyebrow text-emerald-700">Not found</p>
-        <h1 className="mt-3 text-4xl font-semibold tracking-[-0.04em] text-ink">
+        <p className="eyebrow text-emerald-700 dark:text-emerald-400">Not found</p>
+        <h1 className="mt-3 text-4xl font-semibold tracking-[-0.04em] text-ink dark:text-slate-100">
           That assessment is not available.
         </h1>
         <p className="mt-4 leading-7 text-muted-foreground">

@@ -69,15 +69,15 @@ export function ProcessingTracker({ assessmentId }: { assessmentId: string }) {
   return (
     <div className="mx-auto w-full max-w-3xl px-5 py-12 sm:px-8 sm:py-18">
       <div className="text-center">
-        <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-emerald-100 text-emerald-800">
+        <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-emerald-100 dark:bg-emerald-400/15 text-emerald-800 dark:text-emerald-300">
           {failed ? (
             <AlertTriangle className="size-6" aria-hidden="true" />
           ) : (
             <LoaderCircle className="size-6 animate-spin" aria-hidden="true" />
           )}
         </span>
-        <p className="eyebrow mt-6 text-emerald-700">Assessment in progress</p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-ink sm:text-4xl">
+        <p className="eyebrow mt-6 text-emerald-700 dark:text-emerald-400">Assessment in progress</p>
+        <h1 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-ink dark:text-slate-100 sm:text-4xl">
           {assessment?.businessName
             ? `Researching ${assessment.businessName}`
             : "Building your search opportunity report"}
@@ -91,7 +91,7 @@ export function ProcessingTracker({ assessmentId }: { assessmentId: string }) {
         </p>
       </div>
 
-      <div className="mt-10 overflow-hidden rounded-3xl border border-slate-200 bg-white p-5 shadow-[0_20px_60px_-45px_rgba(15,23,42,0.45)] sm:p-8">
+      <div className="mt-10 overflow-hidden rounded-3xl border border-slate-200 dark:border-night-700 bg-white dark:bg-night-900 p-5 shadow-[0_20px_60px_-45px_rgba(15,23,42,0.45)] sm:p-8">
         <ol className="space-y-1">
           {pipelineStages.map((stage, index) => {
             const complete = !failed && index < currentIndex;
@@ -102,7 +102,7 @@ export function ProcessingTracker({ assessmentId }: { assessmentId: string }) {
               <li
                 key={stage.status}
                 className={`flex gap-4 rounded-2xl px-3 py-3.5 ${
-                  current ? "bg-emerald-50" : ""
+                  current ? "bg-emerald-50 dark:bg-emerald-400/10" : ""
                 }`}
               >
                 <span
@@ -110,8 +110,8 @@ export function ProcessingTracker({ assessmentId }: { assessmentId: string }) {
                     complete
                       ? "bg-emerald-700 text-white"
                       : current
-                        ? "bg-emerald-100 text-emerald-800"
-                        : "text-slate-300"
+                        ? "bg-emerald-100 dark:bg-emerald-400/15 text-emerald-800 dark:text-emerald-300"
+                        : "text-slate-300 dark:text-slate-600"
                   }`}
                 >
                   <Icon
@@ -120,11 +120,11 @@ export function ProcessingTracker({ assessmentId }: { assessmentId: string }) {
                   />
                 </span>
                 <div>
-                  <p className={`text-sm font-semibold ${current || complete ? "text-ink" : "text-slate-400"}`}>
+                  <p className={`text-sm font-semibold ${current || complete ? "text-ink dark:text-slate-100" : "text-slate-400 dark:text-slate-500"}`}>
                     {stage.label}
                   </p>
                   {current ? (
-                    <p className="mt-1 text-xs leading-5 text-slate-500">{stage.description}</p>
+                    <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">{stage.description}</p>
                   ) : null}
                 </div>
               </li>
@@ -133,7 +133,7 @@ export function ProcessingTracker({ assessmentId }: { assessmentId: string }) {
         </ol>
 
         {failed ? (
-          <div className="mt-6 flex flex-col gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:justify-center">
+          <div className="mt-6 flex flex-col gap-3 border-t border-slate-100 dark:border-night-800 pt-6 sm:flex-row sm:justify-center">
             <Button asChild>
               <Link href="/assess">Start a new assessment</Link>
             </Button>

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Script from "next/script";
+
+import { themeInitScript } from "@/lib/theme";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -47,7 +49,10 @@ export default function RootLayout({
   children,
 }: LayoutProps<"/">) {
   return (
-    <html lang="en" data-scroll-behavior="smooth">
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body>
         {/* Google Tag Manager */}
         <Script id="google-tag-manager" strategy="afterInteractive">
