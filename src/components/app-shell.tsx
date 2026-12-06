@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { BrandMark } from "@/components/brand-mark";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 
 const CALENDLY_URL =
@@ -19,7 +20,7 @@ export function AppShell({
 }) {
   return (
     <main className="min-h-screen bg-background text-foreground">
-      <header className="border-b border-slate-200/80 bg-white/80 backdrop-blur">
+      <header className="border-b border-slate-200/80 dark:border-night-700/80 bg-white/80 dark:bg-night-950/80 backdrop-blur">
         <div className="mx-auto flex h-18 w-full max-w-7xl items-center justify-between px-5 sm:px-8 lg:px-10">
           <BrandMark />
           <div className="flex items-center gap-2">
@@ -47,6 +48,7 @@ export function AppShell({
                 Book a call
               </a>
             </Button>
+            <ThemeToggle />
           </div>
         </div>
       </header>
