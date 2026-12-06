@@ -2,6 +2,8 @@
 
 import { useEffect } from "react";
 
+const CALENDLY_ORIGIN = "https://calendly.com";
+
 type CalendlyMessage = {
   event?: unknown;
 };
@@ -39,6 +41,10 @@ function getCalendlyDataLayerEvent(data: unknown): string | null {
 export function CalendlyEventTracker() {
   useEffect(() => {
     function handleMessage(message: MessageEvent<unknown>) {
+      // Only the embedded Calendly frame may report bookings; any other
+      // window could otherwise post fake events into analytics.
+      if (message.origin !== CALENDLY_ORIGIN) return;
+
       const eventName = getCalendlyDataLayerEvent(message.data);
       if (!eventName) return;
 

@@ -54,7 +54,7 @@ export function CalendlyInlineWidget({ url }: { url: string }) {
       <div
         ref={containerRef}
         aria-label="Schedule a 30-minute discovery call"
-        className="h-[700px] min-h-[700px] w-full overflow-hidden"
+        className="relative h-[700px] min-h-[700px] w-full overflow-hidden"
       />
     </>
   );
